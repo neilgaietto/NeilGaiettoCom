@@ -5,3 +5,14 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    # Security fixes arrive as at most two PRs: safe (minor/patch) and breaking (major).
+    # Weekly version bumps above are unaffected.
+    groups:
+      security-minor:
+        applies-to: security-updates
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+      security-major:
+        applies-to: security-updates
+        patterns: ["*"]
+        update-types: ["major"]

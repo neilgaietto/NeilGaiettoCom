@@ -1,0 +1,1075 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="Hidden in Motion — NeilGaietto.com"
+  description="Motion-defined form: a shape made of the same random dashes as its background, visible only while the two move differently. Pause it and the shape vanishes."
+>
+  <div id="root">
+    <canvas id="canvas"></canvas>
+    <a href="/demos" id="back">← back</a>
+
+    <button id="settingsBtn" aria-label="Open settings" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </button>
+
+    <div id="settingsPanel" role="dialog" aria-label="Settings" aria-hidden="true">
+      <div class="panel-hdr">
+        <span class="panel-title">Hidden in Motion</span>
+        <button id="closePanel" class="icon-btn" aria-label="Close settings">×</button>
+      </div>
+
+      <div class="panel-section">
+        <div class="section-label">Shape</div>
+        <select id="s-shape" class="sel">
+          <option value="bird">Bird</option>
+          <option value="circle">Circle</option>
+          <option value="star">Star</option>
+          <option value="heart">Heart</option>
+          <option value="text">Text</option>
+          <option value="draw">Draw your own</option>
+          <option value="image">Upload image</option>
+        </select>
+        <div class="shape-opt" data-for="text">
+          <input type="text" id="s-text" class="txt" maxlength="24" value="HELLO" aria-label="Shape text">
+        </div>
+        <div class="shape-opt" data-for="image">
+          <input type="file" id="imgFile" accept="image/*" class="file" aria-label="Upload a silhouette image">
+          <label class="check"><input type="checkbox" id="s-invert"> Invert silhouette</label>
+          <p class="note">Transparent PNGs use their outline; otherwise dark pixels become the shape.</p>
+        </div>
+        <div class="shape-opt" data-for="draw">
+          <div class="slider-row">
+            <label>Brush <span id="v-brush"></span></label>
+            <input type="range" id="s-brush" min="4" max="120" step="1">
+          </div>
+          <button id="clearDraw" class="btn">Clear drawing</button>
+          <p class="note">Drag on the canvas to paint. The shape shows while you paint.</p>
+        </div>
+        <div class="slider-row">
+          <label>Size <span id="v-size"></span></label>
+          <input type="range" id="s-size" min="10" max="100" step="1">
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="section-label">Motion</div>
+        <div class="presets">
+          <button class="btn preset" data-preset="classic">Classic</button>
+          <button class="btn preset" data-preset="opposite">Opposite</button>
+          <button class="btn preset" data-preset="flying">Flying</button>
+          <button class="btn preset" data-preset="vertical">Vertical</button>
+        </div>
+        <div class="slider-row">
+          <label>Background speed <span id="v-bgSpeed"></span></label>
+          <input type="range" id="s-bgSpeed" min="0" max="400" step="1">
+        </div>
+        <div class="slider-row">
+          <label>Background direction <span id="v-bgDir"></span></label>
+          <input type="range" id="s-bgDir" min="0" max="359" step="1">
+        </div>
+        <div class="slider-row">
+          <label>Shape texture speed <span id="v-figSpeed"></span></label>
+          <input type="range" id="s-figSpeed" min="0" max="400" step="1">
+        </div>
+        <div class="slider-row">
+          <label>Shape texture direction <span id="v-figDir"></span></label>
+          <input type="range" id="s-figDir" min="0" max="359" step="1">
+        </div>
+        <label class="check"><input type="checkbox" id="s-carry"> Shape travels with its texture</label>
+      </div>
+
+      <div class="panel-section">
+        <div class="section-label">Dashes</div>
+        <div class="slider-row">
+          <label>Density <span id="v-density"></span></label>
+          <input type="range" id="s-density" min="2" max="150" step="1">
+        </div>
+        <div class="slider-row">
+          <label>Length <span id="v-length"></span></label>
+          <input type="range" id="s-length" min="1" max="60" step="1">
+        </div>
+        <div class="slider-row">
+          <label>Thickness <span id="v-width"></span></label>
+          <input type="range" id="s-width" min="0.5" max="10" step="0.5">
+        </div>
+        <div class="slider-row">
+          <label>Angle <span id="v-angle"></span></label>
+          <input type="range" id="s-angle" min="0" max="179" step="1">
+        </div>
+        <div class="slider-row">
+          <label>Angle randomness <span id="v-jitter"></span></label>
+          <input type="range" id="s-jitter" min="0" max="90" step="1">
+        </div>
+        <div class="slider-row">
+          <label>Twinkle (respawn) <span id="v-refresh"></span></label>
+          <input type="range" id="s-refresh" min="0" max="200" step="1">
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="section-label">Colors</div>
+        <select id="paletteSel" class="sel" aria-label="Palette preset">
+          <option value="confetti">Confetti</option>
+          <option value="mono">Mono</option>
+          <option value="neon">Neon</option>
+          <option value="earth">Earth</option>
+          <option value="pastel">Pastel</option>
+        </select>
+        <div class="swatches">
+          <input type="color" class="pal" data-i="0" aria-label="Dash color 1">
+          <input type="color" class="pal" data-i="1" aria-label="Dash color 2">
+          <input type="color" class="pal" data-i="2" aria-label="Dash color 3">
+          <input type="color" class="pal" data-i="3" aria-label="Dash color 4">
+          <input type="color" class="pal" data-i="4" aria-label="Dash color 5">
+        </div>
+        <div class="color-row">
+          <label for="s-bg">Background</label>
+          <input type="color" id="s-bg">
+        </div>
+        <div class="color-row">
+          <label for="s-revealColor">Reveal tint</label>
+          <input type="color" id="s-revealColor">
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="section-label">Share</div>
+        <div class="presets">
+          <button id="copyLink" class="btn">Copy link</button>
+          <button id="resetAll" class="btn">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="bar">
+      <button id="pauseBtn" class="bar-btn" aria-pressed="false">Pause</button>
+      <button id="revealBtn" class="bar-btn" aria-pressed="false">Reveal</button>
+    </div>
+
+    <div id="hint">Tap to pause and the bird disappears. Drag to move it.</div>
+    <div id="toast" aria-live="polite"></div>
+  </div>
+</Layout>
+
+<style is:global>
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    background-image: none !important;
+    background-color: #000 !important;
+    display: block !important;
+    min-height: unset !important;
+  }
+</style>
+
+<style>
+  #root {
+    position: fixed;
+    inset: 0;
+    user-select: none;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  #canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: grab;
+  }
+  #canvas.dragging { cursor: grabbing; }
+  #canvas.painting { cursor: crosshair; }
+
+  #back {
+    position: absolute;
+    bottom: 18px;
+    left: 20px;
+    color: rgba(255,255,255,0.55);
+    font-size: 13px;
+    text-decoration: none;
+    letter-spacing: 0.04em;
+    z-index: 10;
+    background: rgba(0,0,0,0.5);
+    padding: 4px 10px;
+    border-radius: 12px;
+  }
+  #back:hover { color: #fff; }
+
+  #settingsBtn {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(8px);
+    color: rgba(255,255,255,0.8);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+  }
+  #settingsBtn:hover { background: rgba(40,40,40,0.8); }
+  #settingsBtn svg { width: 18px; height: 18px; }
+
+  #settingsPanel {
+    position: absolute;
+    top: 68px;
+    right: 16px;
+    width: 256px;
+    background: rgba(10,10,14,0.93);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+    padding: 12px 14px 14px;
+    z-index: 20;
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+    max-height: calc(100vh - 140px);
+    overflow-y: auto;
+    color: rgba(255,255,255,0.8);
+  }
+  #settingsPanel.open { display: flex; }
+
+  .panel-hdr { display: flex; align-items: center; justify-content: space-between; }
+  .panel-title, .section-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+  }
+  .section-label { color: rgba(255,255,255,0.32); }
+  .icon-btn {
+    background: none; border: none; color: rgba(255,255,255,0.5);
+    cursor: pointer; font-size: 20px; line-height: 1; padding: 0 2px;
+  }
+  .icon-btn:hover { color: #fff; }
+
+  .panel-section { display: flex; flex-direction: column; gap: 8px; }
+
+  .slider-row { display: flex; flex-direction: column; gap: 3px; }
+  .slider-row label {
+    font-size: 11px; color: rgba(255,255,255,0.55);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .slider-row label span {
+    color: rgba(255,255,255,0.8);
+    font-variant-numeric: tabular-nums;
+  }
+  .slider-row input[type="range"] { width: 100%; accent-color: #ffd700; cursor: pointer; }
+
+  .sel, .txt, .file {
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 12px;
+    padding: 5px 7px;
+    background: rgba(255,255,255,0.06);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 6px;
+  }
+  .sel option { background: #15151b; }
+  .file { padding: 4px; }
+
+  .check {
+    font-size: 11px; color: rgba(255,255,255,0.6);
+    display: flex; align-items: center; gap: 6px; cursor: pointer;
+  }
+  .check input { accent-color: #ffd700; }
+
+  .note { font-size: 10.5px; color: rgba(255,255,255,0.4); margin: 0; line-height: 1.4; }
+
+  .shape-opt { display: none; flex-direction: column; gap: 6px; }
+  .shape-opt.show { display: flex; }
+
+  .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .btn {
+    font-size: 11px;
+    padding: 6px 8px;
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 6px;
+    background: rgba(255,255,255,0.04);
+    color: rgba(255,255,255,0.7);
+    cursor: pointer;
+  }
+  .btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
+
+  .swatches { display: flex; gap: 6px; }
+  .swatches input, .color-row input {
+    width: 100%; height: 24px;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 4px; background: none; cursor: pointer; padding: 1px;
+  }
+  .color-row { display: flex; align-items: center; gap: 10px; }
+  .color-row label { font-size: 11px; color: rgba(255,255,255,0.55); flex: 1; }
+  .color-row input { width: 40px; }
+
+  #bar {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    z-index: 15;
+  }
+  .bar-btn {
+    font-size: 13px;
+    min-width: 84px;
+    padding: 8px 16px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.25);
+    background: rgba(0,0,0,0.65);
+    backdrop-filter: blur(8px);
+    color: rgba(255,255,255,0.85);
+    cursor: pointer;
+  }
+  .bar-btn:hover { background: rgba(40,40,40,0.85); }
+  .bar-btn[aria-pressed="true"] { border-color: #ffd700; color: #ffd700; }
+
+  #hint, #toast {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 12px;
+    color: rgba(255,255,255,0.75);
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(6px);
+    padding: 6px 16px;
+    border-radius: 20px;
+    pointer-events: none;
+    transition: opacity 1.2s ease;
+    z-index: 10;
+    white-space: nowrap;
+  }
+  #hint { bottom: 64px; }
+  #hint.hidden { opacity: 0; }
+  #toast { top: 20px; opacity: 0; transition: opacity 0.3s; }
+  #toast.show { opacity: 1; }
+
+  @media (max-width: 520px) {
+    #settingsPanel { left: 12px; right: 12px; width: auto; }
+    #hint { white-space: normal; text-align: center; width: 80vw; }
+  }
+</style>
+
+<script>
+// ===================== TYPES & SETTINGS =====================
+type ShapeKind = 'bird' | 'circle' | 'star' | 'heart' | 'text' | 'draw' | 'image';
+
+interface Settings {
+  shape: ShapeKind;
+  text: string;
+  invert: boolean;
+  brush: number;
+  size: number;      // % of min(viewport w, h)
+  bgSpeed: number;   // px/s
+  bgDir: number;     // degrees, 0 = right, 90 = up
+  figSpeed: number;
+  figDir: number;
+  carry: boolean;    // shape outline moves along with its texture
+  density: number;   // dashes per 10,000 px²
+  length: number;    // px
+  width: number;     // px
+  angle: number;     // base orientation, degrees
+  jitter: number;    // ± degrees around base (90 = fully random)
+  refresh: number;   // % of dashes respawned per second
+  palette: string[];
+  bg: string;
+  revealColor: string;
+}
+
+const PALETTES: Record<string, string[]> = {
+  confetti: ['#e0283c', '#2b4fe0', '#f4c430', '#58a8ff', '#f07a2a'],
+  mono:     ['#ffffff', '#c8c8c8', '#8c8c8c', '#5a5a5a', '#e6e6e6'],
+  neon:     ['#ff2bd6', '#2bffea', '#b6ff2b', '#8a5bff', '#ffe92b'],
+  earth:    ['#7a4a26', '#c9a227', '#4f6b3a', '#a6542a', '#d9c8a0'],
+  pastel:   ['#ffb3c7', '#b3d9ff', '#c9f2c7', '#ffe3a8', '#d7c2ff'],
+};
+
+const DEFAULTS: Settings = {
+  shape: 'bird',
+  text: 'HELLO',
+  invert: false,
+  brush: 36,
+  size: 60,
+  bgSpeed: 70,
+  bgDir: 180,
+  figSpeed: 0,
+  figDir: 0,
+  carry: false,
+  density: 45,
+  length: 14,
+  width: 2.5,
+  angle: 45,
+  jitter: 90,
+  refresh: 0,
+  palette: [...PALETTES.confetti],
+  bg: '#0a0d24',
+  revealColor: '#ffffff',
+};
+
+const MOTION_PRESETS: Record<string, Partial<Settings>> = {
+  classic:  { bgSpeed: 70, bgDir: 180, figSpeed: 0,  figDir: 0,   carry: false },
+  opposite: { bgSpeed: 50, bgDir: 180, figSpeed: 50, figDir: 0,   carry: false },
+  flying:   { bgSpeed: 0,  bgDir: 180, figSpeed: 90, figDir: 0,   carry: true  },
+  vertical: { bgSpeed: 70, bgDir: 270, figSpeed: 0,  figDir: 90,  carry: false },
+};
+
+const s: Settings = loadFromHash();
+
+// ===================== CANVAS & STATE =====================
+const canvas = document.getElementById('canvas') as HTMLCanvasElement;
+const ctx = canvas.getContext('2d')!;
+let W = 0, H = 0, dpr = 1;
+
+interface Pop {
+  n: number;
+  x: Float32Array;
+  y: Float32Array;
+  a: Float32Array;  // angle in radians
+  c: Uint8Array;    // palette index
+}
+const bgPop: Pop = emptyPop();
+const figPop: Pop = emptyPop();
+
+const bgOff = { x: 0, y: 0 };
+const figOff = { x: 0, y: 0 };
+const shapePos = { x: 0, y: 0 };
+
+let paused = false;
+let reveal = false;
+let paintingReveal = false;
+let stepOnce = false;
+
+// Mask: alpha buffer of the shape's bounding box, centred on shapePos.
+let mask = new Uint8Array(0);
+let mw = 0, mh = 0;
+
+// Persistent painting surface for "draw your own", in viewport pixels.
+const drawCanvas = document.createElement('canvas');
+const drawCtx = drawCanvas.getContext('2d', { willReadFrequently: true })!;
+let uploadedImg: HTMLImageElement | null = null;
+
+function emptyPop(): Pop {
+  return { n: 0, x: new Float32Array(0), y: new Float32Array(0), a: new Float32Array(0), c: new Uint8Array(0) };
+}
+
+function randAngle(): number {
+  const base = (s.angle * Math.PI) / 180;
+  const j = (s.jitter * Math.PI) / 180;
+  return base + (Math.random() * 2 - 1) * j;
+}
+
+function spawn(p: Pop, i: number): void {
+  p.x[i] = Math.random() * W;
+  p.y[i] = Math.random() * H;
+  p.a[i] = randAngle();
+  p.c[i] = (Math.random() * s.palette.length) | 0;
+}
+
+function fillPop(p: Pop): void {
+  const n = Math.max(1, Math.round((W * H * s.density) / 10000));
+  p.n = n;
+  p.x = new Float32Array(n);
+  p.y = new Float32Array(n);
+  p.a = new Float32Array(n);
+  p.c = new Uint8Array(n);
+  for (let i = 0; i < n; i++) spawn(p, i);
+}
+
+function regenAll(): void {
+  fillPop(bgPop);
+  fillPop(figPop);
+}
+
+function reangle(): void {
+  for (const p of [bgPop, figPop]) for (let i = 0; i < p.n; i++) p.a[i] = randAngle();
+}
+
+// ===================== SHAPES =====================
+function shapePx(): number {
+  return Math.max(20, Math.round((Math.min(W, H) * s.size) / 100));
+}
+
+function birdPath(c: CanvasRenderingContext2D): void {
+  // Unit space: wingspan -1..1, head up. A soaring bird seen from below.
+  c.beginPath();
+  c.ellipse(0, 0.04, 0.11, 0.34, 0, 0, Math.PI * 2);
+  c.moveTo(0.1, -0.36);
+  c.arc(0, -0.36, 0.1, 0, Math.PI * 2);
+  c.moveTo(-0.04, -0.44); c.lineTo(0, -0.56); c.lineTo(0.04, -0.44); c.closePath();
+  for (const side of [-1, 1]) {
+    c.moveTo(side * 0.06, -0.16);
+    c.bezierCurveTo(side * 0.35, -0.42, side * 0.7, -0.44, side * 1.0, -0.26);
+    c.lineTo(side * 0.84, -0.13);
+    c.lineTo(side * 0.88, -0.05);
+    c.lineTo(side * 0.68, -0.02);
+    c.lineTo(side * 0.70, 0.06);
+    c.lineTo(side * 0.48, 0.06);
+    c.lineTo(side * 0.46, 0.13);
+    c.quadraticCurveTo(side * 0.22, 0.11, side * 0.06, 0.14);
+    c.closePath();
+  }
+  c.moveTo(-0.07, 0.3);
+  c.lineTo(-0.22, 0.6); c.lineTo(-0.08, 0.54); c.lineTo(0, 0.62);
+  c.lineTo(0.08, 0.54); c.lineTo(0.22, 0.6); c.lineTo(0.07, 0.3);
+  c.closePath();
+}
+
+function starPath(c: CanvasRenderingContext2D): void {
+  c.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 === 0 ? 1 : 0.42;
+    const t = -Math.PI / 2 + (i * Math.PI) / 5;
+    const x = Math.cos(t) * r, y = Math.sin(t) * r + 0.08;
+    if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+  }
+  c.closePath();
+}
+
+function heartPath(c: CanvasRenderingContext2D): void {
+  c.beginPath();
+  c.moveTo(0, 0.85);
+  c.bezierCurveTo(-0.35, 0.55, -1, 0.15, -0.95, -0.3);
+  c.bezierCurveTo(-0.9, -0.8, -0.25, -0.9, 0, -0.45);
+  c.bezierCurveTo(0.25, -0.9, 0.9, -0.8, 0.95, -0.3);
+  c.bezierCurveTo(1, 0.15, 0.35, 0.55, 0, 0.85);
+  c.closePath();
+}
+
+function rebuildMask(): void {
+  const size = shapePx();
+  let off: HTMLCanvasElement | null = null;
+
+  if (s.shape === 'draw') {
+    mw = drawCanvas.width;
+    mh = drawCanvas.height;
+    const data = drawCtx.getImageData(0, 0, mw, mh).data;
+    mask = new Uint8Array(mw * mh);
+    for (let i = 0; i < mask.length; i++) mask[i] = data[i * 4 + 3];
+    return;
+  }
+
+  off = document.createElement('canvas');
+  const c = off.getContext('2d', { willReadFrequently: true })!;
+
+  if (s.shape === 'text') {
+    const fs = Math.round(size * 0.7);
+    const font = `900 ${fs}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+    c.font = font;
+    const tw = Math.ceil(c.measureText(s.text || ' ').width);
+    mw = Math.min(Math.max(tw + 8, 8), Math.floor(W * 0.98));
+    mh = Math.ceil(fs * 1.25);
+    off.width = mw; off.height = mh;
+    const scale = Math.min(1, (mw - 8) / Math.max(tw, 1));
+    c.font = font;
+    c.fillStyle = '#fff';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.translate(mw / 2, mh / 2);
+    c.scale(scale, scale);
+    c.fillText(s.text, 0, 0);
+  } else if (s.shape === 'image') {
+    if (!uploadedImg) {
+      mw = mh = 0;
+      mask = new Uint8Array(0);
+      return;
+    }
+    const ar = uploadedImg.naturalWidth / uploadedImg.naturalHeight;
+    mw = ar >= 1 ? size : Math.max(1, Math.round(size * ar));
+    mh = ar >= 1 ? Math.max(1, Math.round(size / ar)) : size;
+    off.width = mw; off.height = mh;
+    c.drawImage(uploadedImg, 0, 0, mw, mh);
+    const data = c.getImageData(0, 0, mw, mh).data;
+    let transparent = 0;
+    for (let i = 3; i < data.length; i += 4) if (data[i] < 128) transparent++;
+    const useAlpha = transparent > mw * mh * 0.01;
+    mask = new Uint8Array(mw * mh);
+    for (let i = 0; i < mask.length; i++) {
+      const r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2], a = data[i * 4 + 3];
+      let on = useAlpha ? a >= 128 : (0.299 * r + 0.587 * g + 0.114 * b) < 128 && a >= 128;
+      if (s.invert) on = !on;
+      mask[i] = on ? 255 : 0;
+    }
+    return;
+  } else {
+    mw = mh = size;
+    off.width = mw; off.height = mh;
+    c.translate(mw / 2, mh / 2);
+    c.scale(size / 2, size / 2);
+    c.fillStyle = '#fff';
+    if (s.shape === 'bird') birdPath(c);
+    else if (s.shape === 'star') starPath(c);
+    else if (s.shape === 'heart') heartPath(c);
+    else { c.beginPath(); c.arc(0, 0, 0.95, 0, Math.PI * 2); }
+    c.fill();
+  }
+
+  const data = c.getImageData(0, 0, mw, mh).data;
+  mask = new Uint8Array(mw * mh);
+  for (let i = 0; i < mask.length; i++) mask[i] = data[i * 4 + 3];
+}
+
+function wrap(v: number, m: number): number {
+  v %= m;
+  return v < 0 ? v + m : v;
+}
+
+/** Shape-local pixel for a screen point, accounting for wrap-around. -1 if outside the box. */
+function maskIndex(px: number, py: number): number {
+  let dx = px - shapePos.x;
+  let dy = py - shapePos.y;
+  dx -= W * Math.round(dx / W);
+  dy -= H * Math.round(dy / H);
+  const lx = (dx + mw / 2) | 0;
+  const ly = (dy + mh / 2) | 0;
+  if (lx < 0 || ly < 0 || lx >= mw || ly >= mh) return -1;
+  return ly * mw + lx;
+}
+
+function inShape(px: number, py: number): boolean {
+  if (mw === 0) return false;
+  const i = maskIndex(px, py);
+  return i >= 0 && mask[i] > 127;
+}
+
+// ===================== RESIZE =====================
+function resize(): void {
+  const oldW = W, oldH = H;
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth;
+  H = window.innerHeight;
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+
+  // Keep the painted drawing when the viewport changes.
+  const prev = document.createElement('canvas');
+  prev.width = drawCanvas.width; prev.height = drawCanvas.height;
+  if (prev.width && prev.height) prev.getContext('2d')!.drawImage(drawCanvas, 0, 0);
+  drawCanvas.width = W; drawCanvas.height = H;
+  if (prev.width && prev.height) drawCtx.drawImage(prev, (W - prev.width) / 2, (H - prev.height) / 2);
+
+  if (oldW && oldH) {
+    shapePos.x = (shapePos.x / oldW) * W;
+    shapePos.y = (shapePos.y / oldH) * H;
+  } else {
+    shapePos.x = W / 2;
+    shapePos.y = H / 2;
+  }
+  regenAll();
+  rebuildMask();
+}
+
+// ===================== RENDER LOOP =====================
+let last = performance.now();
+
+function frame(now: number): void {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+
+  const advance = !paused || stepOnce;
+  stepOnce = false;
+  if (advance) update(paused ? 1 / 60 : dt);
+  draw();
+  requestAnimationFrame(frame);
+}
+
+function vel(speed: number, dirDeg: number): [number, number] {
+  const t = (dirDeg * Math.PI) / 180;
+  return [Math.cos(t) * speed, -Math.sin(t) * speed];
+}
+
+function update(dt: number): void {
+  const [bvx, bvy] = vel(s.bgSpeed, s.bgDir);
+  const [fvx, fvy] = vel(s.figSpeed, s.figDir);
+  bgOff.x = wrap(bgOff.x + bvx * dt, W);
+  bgOff.y = wrap(bgOff.y + bvy * dt, H);
+  figOff.x = wrap(figOff.x + fvx * dt, W);
+  figOff.y = wrap(figOff.y + fvy * dt, H);
+  if (s.carry && !dragging) {
+    shapePos.x = wrap(shapePos.x + fvx * dt, W);
+    shapePos.y = wrap(shapePos.y + fvy * dt, H);
+  }
+
+  if (s.refresh > 0) {
+    for (const p of [bgPop, figPop]) {
+      const expected = (p.n * s.refresh * dt) / 100;
+      let k = Math.floor(expected) + (Math.random() < expected % 1 ? 1 : 0);
+      while (k-- > 0) spawn(p, (Math.random() * p.n) | 0);
+    }
+  }
+}
+
+function draw(): void {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = s.bg;
+  ctx.fillRect(0, 0, W, H);
+
+  const nCol = s.palette.length;
+  const paths: Path2D[] = [];
+  for (let i = 0; i < nCol; i++) paths.push(new Path2D());
+  const revealPath = new Path2D();
+  const showReveal = reveal || paintingReveal;
+  const half = s.length / 2;
+
+  // Background dashes: drawn only where their centre falls outside the shape.
+  for (let i = 0; i < bgPop.n; i++) {
+    const px = wrap(bgPop.x[i] + bgOff.x, W);
+    const py = wrap(bgPop.y[i] + bgOff.y, H);
+    if (inShape(px, py)) continue;
+    const dx = Math.cos(bgPop.a[i]) * half, dy = Math.sin(bgPop.a[i]) * half;
+    const p = paths[bgPop.c[i] % nCol];
+    p.moveTo(px - dx, py - dy);
+    p.lineTo(px + dx, py + dy);
+  }
+
+  // Shape dashes: same statistics, own motion, drawn only inside the shape.
+  for (let i = 0; i < figPop.n; i++) {
+    const px = wrap(figPop.x[i] + figOff.x, W);
+    const py = wrap(figPop.y[i] + figOff.y, H);
+    if (!inShape(px, py)) continue;
+    const dx = Math.cos(figPop.a[i]) * half, dy = Math.sin(figPop.a[i]) * half;
+    const p = showReveal ? revealPath : paths[figPop.c[i] % nCol];
+    p.moveTo(px - dx, py - dy);
+    p.lineTo(px + dx, py + dy);
+  }
+
+  ctx.lineWidth = s.width;
+  ctx.lineCap = 'butt';
+  for (let i = 0; i < nCol; i++) {
+    ctx.strokeStyle = s.palette[i];
+    ctx.stroke(paths[i]);
+  }
+  if (showReveal) {
+    ctx.strokeStyle = s.revealColor;
+    ctx.stroke(revealPath);
+  }
+}
+
+// ===================== POINTER: DRAG / TAP / PAINT =====================
+let dragging = false;
+let painting = false;
+let moved = false;
+let startX = 0, startY = 0, lastX = 0, lastY = 0;
+
+function paintAt(x0: number, y0: number, x1: number, y1: number): void {
+  // Convert screen points into draw-canvas coordinates (draw canvas is centred on shapePos).
+  const toLocal = (x: number, y: number): [number, number] => {
+    let dx = x - shapePos.x, dy = y - shapePos.y;
+    dx -= W * Math.round(dx / W);
+    dy -= H * Math.round(dy / H);
+    return [dx + mw / 2, dy + mh / 2];
+  };
+  const [ax, ay] = toLocal(x0, y0);
+  const [bx, by] = toLocal(x1, y1);
+  drawCtx.strokeStyle = '#fff';
+  drawCtx.lineWidth = s.brush;
+  drawCtx.lineCap = 'round';
+  drawCtx.lineJoin = 'round';
+  drawCtx.beginPath();
+  drawCtx.moveTo(ax, ay);
+  drawCtx.lineTo(bx + 0.01, by);
+  drawCtx.stroke();
+
+  // Update only the touched region of the mask.
+  const r = s.brush / 2 + 2;
+  const minX = Math.max(0, Math.floor(Math.min(ax, bx) - r));
+  const minY = Math.max(0, Math.floor(Math.min(ay, by) - r));
+  const maxX = Math.min(mw, Math.ceil(Math.max(ax, bx) + r));
+  const maxY = Math.min(mh, Math.ceil(Math.max(ay, by) + r));
+  const w = maxX - minX, h = maxY - minY;
+  if (w <= 0 || h <= 0) return;
+  const data = drawCtx.getImageData(minX, minY, w, h).data;
+  for (let yy = 0; yy < h; yy++) {
+    for (let xx = 0; xx < w; xx++) {
+      mask[(minY + yy) * mw + minX + xx] = data[(yy * w + xx) * 4 + 3];
+    }
+  }
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  canvas.setPointerCapture(e.pointerId);
+  startX = lastX = e.clientX;
+  startY = lastY = e.clientY;
+  moved = false;
+  hideHint();
+  if (s.shape === 'draw') {
+    painting = true;
+    paintingReveal = true;
+    canvas.classList.add('painting');
+    paintAt(lastX, lastY, lastX, lastY);
+  } else {
+    dragging = true;
+    canvas.classList.add('dragging');
+  }
+});
+
+canvas.addEventListener('pointermove', (e) => {
+  if (!dragging && !painting) return;
+  const x = e.clientX, y = e.clientY;
+  if (Math.hypot(x - startX, y - startY) > 6) moved = true;
+  if (painting) {
+    paintAt(lastX, lastY, x, y);
+  } else if (moved) {
+    shapePos.x = wrap(shapePos.x + (x - lastX), W);
+    shapePos.y = wrap(shapePos.y + (y - lastY), H);
+  }
+  lastX = x; lastY = y;
+});
+
+function endPointer(): void {
+  if (dragging && !moved) setPaused(!paused);
+  dragging = false;
+  painting = false;
+  paintingReveal = false;
+  canvas.classList.remove('dragging', 'painting');
+}
+canvas.addEventListener('pointerup', endPointer);
+canvas.addEventListener('pointercancel', endPointer);
+
+// ===================== UI =====================
+const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
+const panel = $<HTMLDivElement>('settingsPanel');
+const settingsBtn = $<HTMLButtonElement>('settingsBtn');
+const pauseBtn = $<HTMLButtonElement>('pauseBtn');
+const revealBtn = $<HTMLButtonElement>('revealBtn');
+const hint = $<HTMLDivElement>('hint');
+const toast = $<HTMLDivElement>('toast');
+
+function setPanel(open: boolean): void {
+  panel.classList.toggle('open', open);
+  panel.setAttribute('aria-hidden', String(!open));
+  settingsBtn.setAttribute('aria-expanded', String(open));
+}
+settingsBtn.addEventListener('click', () => setPanel(!panel.classList.contains('open')));
+$('closePanel').addEventListener('click', () => setPanel(false));
+
+function setPaused(v: boolean): void {
+  paused = v;
+  pauseBtn.textContent = v ? 'Play' : 'Pause';
+  pauseBtn.setAttribute('aria-pressed', String(v));
+}
+function setReveal(v: boolean): void {
+  reveal = v;
+  revealBtn.setAttribute('aria-pressed', String(v));
+}
+pauseBtn.addEventListener('click', () => setPaused(!paused));
+revealBtn.addEventListener('click', () => setReveal(!reveal));
+
+let hintTimer = 0;
+function hideHint(): void { hint.classList.add('hidden'); }
+function updateHint(): void {
+  const name = s.shape === 'text' ? 'text' : s.shape === 'draw' ? 'drawing' : s.shape === 'image' ? 'image' : s.shape;
+  hint.textContent = s.shape === 'draw'
+    ? 'Drag to paint a shape. Space pauses it.'
+    : s.shape === 'image' && !uploadedImg
+      ? 'Upload an image in the settings to use it as the shape.'
+      : `Tap to pause and the ${name} disappears. Drag to move it.`;
+  hint.classList.remove('hidden');
+  clearTimeout(hintTimer);
+  hintTimer = window.setTimeout(hideHint, 6000);
+}
+
+function showToast(msg: string): void {
+  toast.textContent = msg;
+  toast.classList.add('show');
+  window.setTimeout(() => toast.classList.remove('show'), 1600);
+}
+
+window.addEventListener('keydown', (e) => {
+  const tag = (e.target as HTMLElement).tagName;
+  if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+  if (e.code === 'Space') { e.preventDefault(); setPaused(!paused); }
+  else if (e.key === 'r' || e.key === 'R') setReveal(!reveal);
+  else if (e.key === '.' && paused) stepOnce = true;
+  else if (e.key === 'Escape') setPanel(false);
+});
+
+// Numeric sliders: element ids are s-<key>, readouts v-<key>.
+type NumKey = 'brush' | 'size' | 'bgSpeed' | 'bgDir' | 'figSpeed' | 'figDir' | 'density' | 'length' | 'width' | 'angle' | 'jitter' | 'refresh';
+const FORMAT: Record<NumKey, (v: number) => string> = {
+  brush: (v) => `${v}px`,
+  size: (v) => `${v}%`,
+  bgSpeed: (v) => `${v} px/s`,
+  bgDir: (v) => `${v}°`,
+  figSpeed: (v) => `${v} px/s`,
+  figDir: (v) => `${v}°`,
+  density: (v) => `${v}`,
+  length: (v) => `${v}px`,
+  width: (v) => `${v}px`,
+  angle: (v) => `${v}°`,
+  jitter: (v) => (v >= 90 ? 'random' : `±${v}°`),
+  refresh: (v) => `${v}%/s`,
+};
+const ON_CHANGE: Partial<Record<NumKey, () => void>> = {
+  size: rebuildMask,
+  density: regenAll,
+  angle: reangle,
+  jitter: reangle,
+};
+const numKeys = Object.keys(FORMAT) as NumKey[];
+
+for (const key of numKeys) {
+  const input = $<HTMLInputElement>(`s-${key}`);
+  input.addEventListener('input', () => {
+    s[key] = parseFloat(input.value);
+    $(`v-${key}`).textContent = FORMAT[key](s[key]);
+    ON_CHANGE[key]?.();
+  });
+}
+
+const shapeSel = $<HTMLSelectElement>('s-shape');
+const textInput = $<HTMLInputElement>('s-text');
+const invertInput = $<HTMLInputElement>('s-invert');
+const carryInput = $<HTMLInputElement>('s-carry');
+const bgInput = $<HTMLInputElement>('s-bg');
+const revealInput = $<HTMLInputElement>('s-revealColor');
+const paletteSel = $<HTMLSelectElement>('paletteSel');
+const palInputs = Array.from(document.querySelectorAll<HTMLInputElement>('.pal'));
+
+function showShapeOptions(): void {
+  document.querySelectorAll<HTMLElement>('.shape-opt').forEach((el) => {
+    el.classList.toggle('show', el.dataset.for === s.shape);
+  });
+}
+
+shapeSel.addEventListener('change', () => {
+  s.shape = shapeSel.value as ShapeKind;
+  if (s.shape === 'draw') { shapePos.x = W / 2; shapePos.y = H / 2; }
+  showShapeOptions();
+  rebuildMask();
+  updateHint();
+});
+textInput.addEventListener('input', () => { s.text = textInput.value; rebuildMask(); });
+invertInput.addEventListener('change', () => { s.invert = invertInput.checked; rebuildMask(); });
+carryInput.addEventListener('change', () => { s.carry = carryInput.checked; });
+bgInput.addEventListener('input', () => { s.bg = bgInput.value; });
+revealInput.addEventListener('input', () => { s.revealColor = revealInput.value; });
+
+$('imgFile').addEventListener('change', (e) => {
+  const file = (e.target as HTMLInputElement).files?.[0];
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    uploadedImg = img;
+    rebuildMask();
+    updateHint();
+  };
+  img.src = url;
+});
+
+$('clearDraw').addEventListener('click', () => {
+  drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+  rebuildMask();
+});
+
+paletteSel.addEventListener('change', () => {
+  s.palette = [...PALETTES[paletteSel.value]];
+  syncUI();
+});
+palInputs.forEach((inp) => {
+  inp.addEventListener('input', () => {
+    s.palette[Number(inp.dataset.i)] = inp.value;
+  });
+});
+
+document.querySelectorAll<HTMLButtonElement>('.preset').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const p = MOTION_PRESETS[btn.dataset.preset ?? ''];
+    if (!p) return;
+    Object.assign(s, p);
+    if (p.carry) { shapePos.x = W * 0.25; shapePos.y = H / 2; }
+    else { shapePos.x = W / 2; shapePos.y = H / 2; }
+    syncUI();
+    setPaused(false);
+  });
+});
+
+$('copyLink').addEventListener('click', async () => {
+  const url = location.origin + location.pathname + '#' + encodeSettings();
+  history.replaceState(null, '', url);
+  try {
+    await navigator.clipboard.writeText(url);
+    showToast('Link copied');
+  } catch {
+    showToast('Link is in the address bar');
+  }
+});
+
+$('resetAll').addEventListener('click', () => {
+  Object.assign(s, structuredClone(DEFAULTS));
+  shapePos.x = W / 2; shapePos.y = H / 2;
+  history.replaceState(null, '', location.pathname);
+  regenAll();
+  rebuildMask();
+  syncUI();
+  updateHint();
+});
+
+function syncUI(): void {
+  for (const key of numKeys) {
+    $<HTMLInputElement>(`s-${key}`).value = String(s[key]);
+    $(`v-${key}`).textContent = FORMAT[key](s[key]);
+  }
+  shapeSel.value = s.shape;
+  textInput.value = s.text;
+  invertInput.checked = s.invert;
+  carryInput.checked = s.carry;
+  bgInput.value = s.bg;
+  revealInput.value = s.revealColor;
+  palInputs.forEach((inp, i) => { inp.value = s.palette[i]; });
+  const match = Object.entries(PALETTES).find(([, p]) => p.join() === s.palette.join());
+  paletteSel.value = match ? match[0] : 'confetti';
+  showShapeOptions();
+}
+
+// ===================== SHARE LINK =====================
+function encodeSettings(): string {
+  const copy: Partial<Settings> = { ...s };
+  if (copy.shape === 'draw' || copy.shape === 'image') copy.shape = 'bird';
+  return 'c=' + encodeURIComponent(JSON.stringify(copy));
+}
+
+function loadFromHash(): Settings {
+  const out: Settings = structuredClone(DEFAULTS);
+  const m = location.hash.match(/c=([^&]+)/);
+  if (!m) return out;
+  try {
+    const parsed = JSON.parse(decodeURIComponent(m[1])) as Partial<Settings>;
+    for (const k of Object.keys(DEFAULTS) as (keyof Settings)[]) {
+      const v = parsed[k];
+      if (v === undefined || typeof v !== typeof DEFAULTS[k]) continue;
+      if (k === 'palette') {
+        if (Array.isArray(v) && v.length === 5 && v.every((c) => /^#[0-9a-f]{6}$/i.test(String(c)))) out.palette = v as string[];
+      } else if (k === 'bg' || k === 'revealColor') {
+        if (/^#[0-9a-f]{6}$/i.test(String(v))) out[k] = v as string;
+      } else {
+        (out as unknown as Record<string, unknown>)[k] = v;
+      }
+    }
+    if (!['bird', 'circle', 'star', 'heart', 'text'].includes(out.shape)) out.shape = 'bird';
+  } catch {
+    /* ignore malformed hash */
+  }
+  return out;
+}
+
+// ===================== START =====================
+window.addEventListener('resize', resize);
+resize();
+syncUI();
+updateHint();
+requestAnimationFrame(frame);
+</script>
