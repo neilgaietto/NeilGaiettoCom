@@ -5,7 +5,12 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
-    # Security fixes arrive as at most two PRs: safe (minor/patch) and breaking (major).
+    # @astrojs/check only supports TypeScript 5 and 6. Remove this once it supports 7.
+    ignore:
+      - dependency-name: "typescript"
+        versions: [">=7.0.0"]
+    # Groups security fixes. A "minor" PR can still include a major framework bump
+    # when that's the only fix, so test before merging.
     # Weekly version bumps above are unaffected.
     groups:
       security-minor:
