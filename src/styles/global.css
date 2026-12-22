@@ -6,7 +6,7 @@ body {
     width: 100%;
     min-height: 100vh;
     font-family: 'Maitree', serif;
-    background-image: url(assets/bg.jpg);
+    background-image: url(/assets/bg.jpg);
     background-position: center;
     background-size: cover;
     background-attachment: fixed;
